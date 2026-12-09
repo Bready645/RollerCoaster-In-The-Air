@@ -144,10 +144,10 @@ function animateAvatar(g,moving,dt,seated=false){
  const swing=moving?Math.sin(walkClock)*.48:0;
  p.leftLeg.rotation.x=seated?-.9:swing;p.rightLeg.rotation.x=seated?-.9:-swing;
  p.leftArm.rotation.x=seated?-.45:-swing*.65;p.rightArm.rotation.x=seated?-.45:swing*.65;
- g.position.y+=(moving&&!seated?Math.abs(Math.sin(walkClock*2))*.025:0);
+ // Keep the character grounded; limb pivots provide the walk cycle.
 }
 
-let stage=1,mapIndex=1,cartIndex=0,riding=false,cartT=0,cartSpeed=0,showing=false,derailing=false,derailTimer=0;
+let stage=1,mapIndex=1,cartIndex=0,riding=false,cartT=0,cartSpeed=0,showing=false,derailing=false,derailTimer=0,mapOverride=false;
 let trackCurve=null,cartGroup=null,trackLength=1,trackObjects=[],rideStart=0;
 let yaw=0,camDist=10,mouseDown=false,lastMouseX=0,lastMouseY=0,cameraSensitivity=5;
 let soundOn=true,musicOn=true;
@@ -178,7 +178,7 @@ function stagePoints(n){
  }
  return pts;
 }
-function currentPoints(){return stage<=6?maps[mapIndex].points:stagePoints(stage)}
+function currentPoints(){return mapOverride||stage<=6?maps[mapIndex].points:stagePoints(stage)}
 function removeTrack(){for(const o of trackObjects)scene.remove(o);trackObjects=[];if(cartGroup){scene.remove(cartGroup);cartGroup=null}}
 function createCart(){
  const g=new THREE.Group();
@@ -265,9 +265,9 @@ function openMenu(type){
  const sound=panel.querySelector('#soundToggle');if(sound)sound.onclick=()=>{soundOn=!soundOn;sound.textContent=soundOn?'ON':'OFF'};
  const music=panel.querySelector('#musicToggle');if(music)music.onclick=()=>{musicOn=!musicOn;music.textContent=musicOn?'ON':'OFF'};
  const sv=panel.querySelector('#sensValue');if(sv){panel.querySelector('#sensDown').onclick=()=>{cameraSensitivity=Math.max(1,cameraSensitivity-1);sv.textContent=cameraSensitivity};panel.querySelector('#sensUp').onclick=()=>{cameraSensitivity=Math.min(10,cameraSensitivity+1);sv.textContent=cameraSensitivity}}
- panel.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapIndex=Number(b.dataset.map);cartT=0;cartSpeed=0;buildTrack();closeMenu()});
+ panel.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapIndex=Number(b.dataset.map);mapOverride=true;cartT=0;cartSpeed=0;buildTrack();closeMenu()});
  panel.querySelectorAll('[data-cart]').forEach(b=>b.onclick=()=>{const idx=Number(b.dataset.cart);if(idx===0){cartIndex=idx;closeMenu()}});
- panel.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stage=Number(b.dataset.stage);mapIndex=(stage-1)%maps.length;cartT=0;cartSpeed=0;buildTrack();resetPlayer();document.getElementById('stage').textContent='Stage '+stage;closeMenu()});
+ panel.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stage=Number(b.dataset.stage);mapIndex=(stage-1)%maps.length;mapOverride=false;cartT=0;cartSpeed=0;buildTrack();resetPlayer();document.getElementById('stage').textContent='Stage '+stage;closeMenu()});
  panel.querySelectorAll('[data-preview]').forEach(c=>drawMapPreview(c,Number(c.dataset.preview)));
 }
 function drawMapPreview(canvas,index){
@@ -286,7 +286,7 @@ function resetPlayer(){
  document.getElementById('stage').textContent='Stage '+stage;
 }
 function finishStage(){
- riding=false;derailing=false;cartSpeed=0;stage=stage>=stageNames.length?1:stage+1;mapIndex=(stage-1)%maps.length;buildTrack();resetPlayer();
+ riding=false;derailing=false;cartSpeed=0;stage=stage>=stageNames.length?1:stage+1;mapIndex=(stage-1)%maps.length;mapOverride=false;buildTrack();resetPlayer();
  document.getElementById('stage').textContent='Stage '+stage;
 }
 function toggleCart(){
@@ -381,7 +381,7 @@ function animate(now){
  updateCart(dt);
  const target=riding?cartGroup.position:avatar.position;
  const angle=riding?Math.atan2(tangentAt(cartT).x,tangentAt(cartT).z):yaw;
- const offset=new THREE.Vector3(Math.sin(angle)*camDist,target.y+4.8,Math.cos(angle)*camDist);
+ const offset=riding?new THREE.Vector3(-Math.sin(angle)*camDist,target.y+4.8,-Math.cos(angle)*camDist):new THREE.Vector3(Math.sin(yaw)*camDist,target.y+4.8,Math.cos(yaw)*camDist);
  const desired=target.clone().add(offset);camera.position.lerp(desired,.09);
  camera.lookAt(target.x,target.y+1.25,target.z);
  document.getElementById('speed').textContent=Math.round(riding?cartSpeed*2.3:0);
