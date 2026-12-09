@@ -26,7 +26,7 @@
 .menu-list button:hover,.menu-list button.selected{background:#494949;border-color:#eee}
 .menu-cards{display:flex;gap:10px;overflow-x:auto;padding:5px 2px 13px;scroll-snap-type:x mandatory}
 .menu-card{flex:0 0 142px;scroll-snap-align:start;border:1px solid #707070;background:#303030;padding:6px;cursor:pointer;min-width:0}
-.menu-card.selected{outline:2px solid #f2f2f2}
+.menu-card.selected{outline:2px solid #f2f2f2;position:relative}.menu-card.selected:after{content:'';position:absolute;right:7px;top:7px;width:19px;height:19px;border-radius:50%;background:#e71922;border:1px solid #a00}
 .menu-card canvas{display:block;width:100%;height:82px;background:#79c7ee}
 .menu-card .cart-art{height:82px;display:grid;place-items:center;background:linear-gradient(#b1dbec,#3b4d7a)}
 .menu-card strong{display:block;font-size:13px;padding:5px 0 1px}
@@ -35,8 +35,8 @@
 .settings-row button{min-width:70px;border:1px solid #aaa;background:#202020;padding:6px 12px}
 .sensitivity{max-width:370px;margin:10px auto;background:#303030;border:2px solid #777;padding:9px 12px}
 .sensitivity input{width:100%;accent-color:#eee}
-.stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:58vh;overflow:auto;padding:2px}
-.stage-grid button{border:1px solid #666;background:#303030;padding:8px 6px;text-align:left;font-size:12px}
+.stage-grid{display:block;width:min(260px,88%);margin:0 auto;max-height:42vh;overflow:auto;padding:2px 5px}
+.stage-grid button{display:block;width:100%;border:1px solid #666;background:#303030;padding:8px 9px;margin:6px 0;text-align:center;font-size:13px}
 .stage-grid button.selected{border-color:#fff;background:#4a4a4a}
 .stage-grid button span{display:block;font-size:10px;color:#bbb;margin-top:3px}
 #mobile{position:fixed;bottom:12px;left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none;z-index:3}
@@ -334,7 +334,7 @@ function curvatureAt(t){
  return a.angleTo(b)/ds;
 }
 function updateCart(dt){
- if(!riding)return;
+ if(!riding||showing)return;
  if(derailing){
   derailTimer-=dt;cartGroup.position.addScaledVector(offTrackVelocity,dt);offTrackVelocity.y-=13*dt;
   if(derailTimer<=0)respawn();
@@ -381,7 +381,7 @@ function animate(now){
  updateCart(dt);
  const target=riding?cartGroup.position:avatar.position;
  const angle=riding?Math.atan2(tangentAt(cartT).x,tangentAt(cartT).z):yaw;
- const offset=riding?new THREE.Vector3(-Math.sin(angle)*camDist,target.y+4.8,-Math.cos(angle)*camDist):new THREE.Vector3(Math.sin(yaw)*camDist,target.y+4.8,Math.cos(yaw)*camDist);
+ const offset=riding?new THREE.Vector3(-Math.sin(angle)*camDist,4.8,-Math.cos(angle)*camDist):new THREE.Vector3(Math.sin(yaw)*camDist,4.8,Math.cos(yaw)*camDist);
  const desired=target.clone().add(offset);camera.position.lerp(desired,.09);
  camera.lookAt(target.x,target.y+1.25,target.z);
  document.getElementById('speed').textContent=Math.round(riding?cartSpeed*2.3:0);
