@@ -1,41 +1,47 @@
 # Rail in the Air
 
-A lightweight 3D browser roller-coaster game prototype inspired by the reference screenshots.
+A Three.js browser-based sky-rail cart game prototype, built independently from the provided visual references.
 
 ## Run locally
 
-Because the game uses Three.js as an ES module, serve this folder through a local web server (do not open `index.html` directly as a file).
-
-For example:
+The game imports Three.js as an ES module, so run it through a local web server rather than opening `index.html` directly.
 
 ```bash
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Open http://localhost:8000.
 
 ## Controls
 
-- **WASD** — move around the starting platform
-- **E** — get into / leave the cart
-- **C** — carts menu
-- **M** — maps menu
-- **G** — stage teleport menu
-- **Esc** — settings
+- **W / Up Arrow** — accelerate the cart (or walk forward when outside it)
+- **S / Down Arrow** — brake the cart (or walk backward when outside it)
+- **C** — enter or leave the cart
+- **M** — open the map selection
+- **Esc** — close a menu or leave the cart
+- **R** — respawn at the current stage
+- **G** — open stage teleport
+- **Right mouse drag** — rotate the camera
+- **Mouse wheel** — zoom the camera
+- **Click the stage label** — open stage teleport
 
-On touch devices, use the on-screen movement buttons and E button.
+On touch screens, use the on-screen throttle, brake, cart and respawn controls.
 
-## Current prototype
+## Current build
 
-- Three.js 3D scene with sky, ocean and floating start platform
-- Player placeholder character
-- Wooden cart with wheels and passenger
-- Procedural elevated rail tracks for three map layouts
-- Cart follows a smooth spline with acceleration, banking and slope response
-- Speed and track progress HUD
-- Cart, map, stage and settings menus
-- Responsive layout and capped device pixel ratio for performance
+- Floating sky platform, spiral start pad, flag and cloud scenery
+- Original block-style player character with dark bob hairstyle, brown jacket, grey shirt, dark trousers and walking limb animation
+- Wooden cart with wheels, side walls and a seated passenger
+- Rail spline with parallel rails and repeated cross-ties
+- Speed control, braking, slope/gravity response and derail detection
+- Progress bar, speed display, map cards with drawn track previews
+- Settings panel with sound/music toggles and camera sensitivity
+- Six selectable map layouts
+- Fifty named stages with varied procedural track routes
+- Stage teleport, finish gate and automatic stage progression
+- Keyboard and touch controls, camera orbit and zoom
+- Renderer pixel ratio capped for lower-end devices
 
-## Notes
+## Scope and assets
 
-This is the first playable foundation. The character and cart are simple prototype meshes; future passes can replace them with custom models, animations, richer track scenery, checkpoints, and more accurate cart/rail physics. Three.js is currently loaded from jsDelivr.
+This is an independent recreation based on the screenshots and publicly listed control information. It does not use the original game's source code or extracted character/model assets. Character art, track pieces and scenery are original prototype geometry and can be refined further.
