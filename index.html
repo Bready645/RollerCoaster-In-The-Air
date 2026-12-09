@@ -64,7 +64,7 @@ function makeAvatar(){
  for(const x of [-.23,.23]){part(.34,.88,.4,pants,x,.57,0);part(.38,.2,.58,shoes,x,.1,.07)}
  return g;
 }
-const avatar=makeAvatar();avatar.position.set(0,.8,4);scene.add(avatar);
+const avatar=makeAvatar();avatar.position.set(0,.8,4);avatar.rotation.y=Math.PI;scene.add(avatar);
 let mapIndex=0,cartIndex=0,riding=false,cartT=0,cartSpeed=0,stage=1,showing=false;let trackCurve,cartGroup,trackLength=0;
 const stageNames=['Starter Loop','Cloud Curves','Canyon Run','Sky Spiral','Double Drop','Ocean Dash','Twister Track','High Rise','Broken Bridge','Rainbow Rush','Corkscrew','Cliffhanger','Wind Tunnel','The Big Dip','Sidewinder','Storm Chaser','Skyline Sprint','Triple Trouble','Floating City','Mega Jump','Dragon Curve','The Long Fall','Cloud Nine','Switchback','Vertical Rush','Infinity Rail','Thunder Run','Final Ascent','Airborne Chaos','Grand Finale'];
 function stagePoints(n){
