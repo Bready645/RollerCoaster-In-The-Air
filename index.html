@@ -43,9 +43,43 @@ const pad=new THREE.Mesh(new THREE.CylinderGeometry(5.5,5.5,.35,48),dark);pad.po
 const pole=box(.35,12,.35,mat(0x777777),-7,7,7);const flag=box(5,3,.12,mat(0x19d51d),-4.5,11,7);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.1,8,24),mat(0xffffff));ring.position.set(-7,1.5,7);ring.rotation.x=Math.PI/2;scene.add(ring);
 const sign=box(12,3,.3,mat(0xe7d4a0),11,7,-9);sign.rotation.y=-.3;
-function makeAvatar(){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),mat(0x8a3d2b));body.position.y=1.45;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),mat(0xf0c8a9));head.position.y=2.55;g.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),mat(0x29201d));hair.scale.set(1, .65,1);hair.position.set(0,2.82,0);g.add(hair);for(const x of [-.25,.25]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.38,.9,.42),mat(0x343b48));leg.position.set(x,.48,0);g.add(leg)}return g}
+function makeAvatar(){
+ const g=new THREE.Group(), skin=mat(0xf0c5a5), hairMat=mat(0x211b1a), jacket=mat(0x713a2e), shirt=mat(0xaaa9a5), pants=mat(0x353943), shoes=mat(0xe7e7e4), eye=mat(0x171717);
+ function part(w,h,d,m,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o}
+ // Roblox-like blocky proportions, dark bob haircut, brown jacket, grey shirt and trousers.
+ part(.86,.92,.48,jacket,0,1.55,0);
+ part(.42,.82,.12,shirt,0,1.55,.265);
+ part(.34,.36,.12,skin,0,2.23,.02);
+ const face=new THREE.Mesh(new THREE.BoxGeometry(.72,.78,.58),skin);face.position.set(0,2.55,0);g.add(face);
+ part(.18,.24,.16,hairMat,0,2.98,-.02);
+ part(.82,.25,.65,hairMat,0,2.91,-.02);
+ part(.18,.58,.62,hairMat,-.36,2.65,-.02);
+ part(.18,.58,.62,hairMat,.36,2.65,-.02);
+ part(.27,.24,.16,hairMat,-.23,2.78,.26,-.22);
+ part(.27,.24,.16,hairMat,.05,2.83,.27,-.12);
+ part(.07,.075,.035,eye,-.17,2.59,.303);
+ part(.07,.075,.035,eye,.17,2.59,.303);
+ part(.19,.035,.025,mat(0x8d5147),0,2.38,.305);
+ for(const x of [-.58,.58]){part(.28,.82,.3,jacket,x,1.56,0,0,0,x*.12);part(.28,.2,.3,skin,x,1.08,.015)}
+ for(const x of [-.23,.23]){part(.34,.88,.4,pants,x,.57,0);part(.38,.2,.58,shoes,x,.1,.07)}
+ return g;
+}
 const avatar=makeAvatar();avatar.position.set(0,.8,4);scene.add(avatar);
 let mapIndex=0,cartIndex=0,riding=false,cartT=0,cartSpeed=0,stage=1,showing=false;let trackCurve,cartGroup,trackLength=0;
+const stageNames=['Starter Loop','Cloud Curves','Canyon Run','Sky Spiral','Double Drop','Ocean Dash','Twister Track','High Rise','Broken Bridge','Rainbow Rush','Corkscrew','Cliffhanger','Wind Tunnel','The Big Dip','Sidewinder','Storm Chaser','Skyline Sprint','Triple Trouble','Floating City','Mega Jump','Dragon Curve','The Long Fall','Cloud Nine','Switchback','Vertical Rush','Infinity Rail','Thunder Run','Final Ascent','Airborne Chaos','Grand Finale'];
+function stagePoints(n){
+ const seed=n*1.731,pts=[];
+ for(let i=0;i<13;i++){
+  const x=i*9.7, wave=Math.sin(i*.78+seed),wave2=Math.cos(i*.43+seed*.7);
+  let y=3+Math.abs(wave)*((n%5)+2)+Math.max(0,Math.sin(i*.31+seed))*((n%4)*1.5);
+  if(n%6===0&&i===6)y+=13;
+  if(n%7===0&&i===9)y+=9;
+  const z=wave2*(5+(n%6)*2)+Math.sin(i*.29+seed)*4;
+  pts.push([x,y,z]);
+ }
+ return pts;
+}
+function currentPoints(){return stage<=3?maps[mapIndex].points:stagePoints(stage);}
 const maps=[
  {name:'FUN Ride',points:[[0,3,4],[8,4,0],[18,7,-5],[27,11,-1],[35,8,8],[45,5,12],[55,12,5],[65,17,-5],[77,12,-13],[90,6,-8],[102,14,4],[116,20,0]]},
  {name:'ONESHOT',points:[[0,3,4],[10,4,-5],[20,9,-12],[30,16,-4],[40,7,8],[50,4,18],[62,13,23],[74,22,12],[85,12,0],[98,4,-8],[112,17,-15]]},
@@ -53,7 +87,7 @@ const maps=[
 ];
 function clearTrack(){for(const o of trackObjects)scene.remove(o);trackObjects=[];if(cartGroup)scene.remove(cartGroup)}
 let trackObjects=[];
-function buildTrack(){clearTrack();const pts=maps[mapIndex].points.map(p=>new THREE.Vector3(...p));trackCurve=new THREE.CatmullRomCurve3(pts);trackCurve.curveType='catmullrom';trackCurve.tension=.45;trackLength=trackCurve.getLength();
+function buildTrack(){clearTrack();const pts=currentPoints().map(p=>new THREE.Vector3(...p));trackCurve=new THREE.CatmullRomCurve3(pts);trackCurve.curveType='catmullrom';trackCurve.tension=.45;trackLength=trackCurve.getLength();
  const samples=240, left=[],right=[];for(let i=0;i<=samples;i++){const t=i/samples,p=trackCurve.getPointAt(t),tan=trackCurve.getTangentAt(t).normalize(),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();left.push(p.clone().addScaledVector(side,-1));right.push(p.clone().addScaledVector(side,1));}
  function tube(points,r,material){const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),samples,r,6,false);const mesh=new THREE.Mesh(geo,material);scene.add(mesh);trackObjects.push(mesh)}
  tube(left,.19,railMat);tube(right,.19,railMat);
@@ -67,11 +101,11 @@ const modal=document.getElementById('modal'),panel=document.getElementById('pane
 function openMenu(type){showing=true;modal.style.display='flex';let html='';if(type==='settings')html='<h2>SETTINGS</h2><button id="sound">SOUND: ON</button><button id="music">MUSIC: ON</button><label>CAMERA SENSITIVITY <input id="sens" type="range" min="1" max="10" value="5"></label><button id="close">CLOSE</button>';
 if(type==='carts')html='<h2>CARTS</h2><button data-cart="0">CLASSIC WOODEN CART ✓</button><button data-cart="1">HEAVY CART · LOCKED</button><button data-cart="2">SPEED CART · LOCKED</button><button id="close">CLOSE</button>';
 if(type==='maps')html='<h2>MAPS</h2>'+maps.map((m,i)=>'<button data-map="'+i+'">'+m.name+(i===mapIndex?' ✓':'')+'</button>').join('')+'<button id="close">CLOSE</button>';
-if(type==='stages')html='<h2>TELEPORT TO</h2>'+Array.from({length:12},(_,i)=>'<button data-stage="'+(i+1)+'">Stage '+(i+1)+'</button>').join('')+'<button id="close">CLOSE</button>';
+if(type==='stages')html='<h2>TELEPORT TO</h2><p>Choose any of 30 stages</p>'+stageNames.map((name,i)=>'<button data-stage="'+(i+1)+'">Stage '+(i+1)+' · '+name+(stage===i+1?' ✓':'')+'</button>').join('')+'<button id="close">CLOSE</button>';
 panel.innerHTML=html;panel.querySelector('#close').onclick=closeMenu;
 panel.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapIndex=+b.dataset.map;buildTrack();closeMenu();cartT=0});
 panel.querySelectorAll('[data-cart]').forEach(b=>b.onclick=()=>{cartIndex=+b.dataset.cart;closeMenu()});
-panel.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.stage;cartT=0;closeMenu();document.getElementById('stage').textContent='Stage '+stage});
+panel.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.stage;mapIndex=(stage-1)%3;cartT=0;cartSpeed=0;buildTrack();closeMenu();document.getElementById('stage').textContent='Stage '+stage+' · '+stageNames[stage-1]+' · '+stageNames[stage-1]});
 }
 function closeMenu(){modal.style.display='none';showing=false}
 function toggleRideIfNear(){toggleRide()}
