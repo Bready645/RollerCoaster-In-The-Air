@@ -145,7 +145,7 @@ function makeAvatar(){
  part(.34,.18,.54,M.shoe,0,-.79,.12,0,0,0,leftLeg);part(.34,.18,.54,M.shoe,0,-.79,.12,0,0,0,rightLeg);
  avatarParts.set(g,{leftArm,rightArm,leftLeg,rightLeg});return g;
 }
-const avatar=makeAvatar();avatar.position.set(-7,.82,7);avatar.rotation.y=Math.PI;scene.add(avatar);
+const avatar=makeAvatar();avatar.position.set(-7,1.1,7);avatar.rotation.y=Math.PI;scene.add(avatar);
 let walkClock=0;
 function animateAvatar(g,moving,dt,seated=false){
  const p=avatarParts.get(g);if(!p)return;
@@ -190,7 +190,7 @@ function stagePoints(n){
 function currentPoints(){return mapOverride||stage<=6?maps[mapIndex].points:stagePoints(stage)}
 function removeTrack(){for(const o of trackObjects)scene.remove(o);trackObjects=[];if(cartGroup){scene.remove(cartGroup);cartGroup=null}}
 function createCart(){
- const g=new THREE.Group();
+ const g=new THREE.Group();g.userData.wheels=[];
  const body=cartIndex===0?M.wood:cartIndex===1?M.metal:mat(0x263c50);
  const board=cartIndex===0?M.woodLight:mat(0xbfc4c8);
  const darkWood=cartIndex===0?M.wood3:mat(0x20252b);
@@ -211,8 +211,8 @@ function createCart(){
   box(.18,.08,.18,darkWood,x,1.36,z,g);
  }
  for(const x of [-1.12,1.12])for(const z of [-.86,.86]){
-  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.30,16),darkWood);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.18,z);g.add(wheel);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.33,12),board);hub.rotation.z=Math.PI/2;hub.position.set(x,.18,z);g.add(hub);
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.30,16),darkWood);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.18,z);g.add(wheel);g.userData.wheels.push(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.33,12),board);hub.rotation.z=Math.PI/2;hub.position.set(x,.18,z);g.add(hub);g.userData.wheels.push(hub);
  }
  for(const z of [-.86,.86])box(2.35,.12,.12,darkWood,0,.05,z,g);
  const passenger=makeAvatar();passenger.scale.set(.56,.56,.56);passenger.position.set(0,.43,.05);
@@ -308,7 +308,7 @@ function drawMapPreview(canvas,index){
 }
 
 function resetPlayer(){
- riding=false;derailing=false;derailTimer=0;cartT=0;cartSpeed=0;avatar.visible=true;avatar.position.set(-7,.82,7);avatar.rotation.y=Math.PI;cartGroup.position.set(0,0,0);yaw=Math.PI;
+ riding=false;derailing=false;derailTimer=0;cartT=0;cartSpeed=0;avatar.visible=true;avatar.position.set(-7,1.1,7);avatar.rotation.y=Math.PI;cartGroup.position.set(0,0,0);yaw=Math.PI;
  document.getElementById('stage').textContent='Stage '+stage;
 }
 function finishStage(){
@@ -385,6 +385,7 @@ function updateCart(dt){
  const up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),realUp=new THREE.Vector3().crossVectors(direction,right).normalize();
  const basis=new THREE.Matrix4().makeBasis(right,realUp,direction);
  cartGroup.quaternion.setFromRotationMatrix(basis);
+ for(const wheel of cartGroup.userData.wheels)wheel.rotation.x+=cartSpeed*dt/.39;
  animateAvatar(cartGroup.userData.rider,false,dt,true);
  const curve=curvatureAt(cartT),lateral=cartSpeed*cartSpeed*curve;
  if(lateral>38&&cartSpeed>10){
