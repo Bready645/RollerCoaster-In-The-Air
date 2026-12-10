@@ -66,7 +66,7 @@
 </div>
 <div id="mobile">
  <div class="mobile-cluster"><button data-hold="brake">−</button><button data-hold="throttle">▲</button></div>
- <div class="mobile-cluster"><button id="mobileCart">CART</button><button id="mobileRespawn">R</button></div>
+ <div class="mobile-cluster"><button id="mobileCart">C</button><button id="mobileMaps">M</button><button id="mobileRespawn">R</button></div>
 </div>
 <div id="modal"><div class="panel" id="panel"></div></div>
 <script type="module">
@@ -341,6 +341,7 @@ document.getElementById('cartsBtn').onclick=()=>openMenu('carts');
 document.getElementById('mapsBtn').onclick=()=>openMenu('maps');
 document.getElementById('stage').onclick=()=>openMenu('stages');
 document.getElementById('mobileCart').onclick=()=>openMenu('carts');
+document.getElementById('mobileMaps').onclick=()=>openMenu('maps');
 document.getElementById('mobileRespawn').onclick=respawn;
 document.querySelectorAll('[data-hold]').forEach(b=>{
  const kind=b.dataset.hold;
