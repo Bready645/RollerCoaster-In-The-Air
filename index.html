@@ -13,11 +13,13 @@
 #stage{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:clamp(30px,5.2vw,62px);font-weight:900;color:#13e526;-webkit-text-stroke:2px #101010;white-space:nowrap;cursor:pointer;pointer-events:auto}
 #speed{position:absolute;right:15px;top:13px;background:#29333dcc;border:2px solid #ffffff88;border-radius:4px;padding:2px 13px;font-size:clamp(34px,5vw,58px);font-weight:500;min-width:88px;text-align:center}
 #progress{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:min(31vw,330px);height:13px;border-radius:8px;background:#30343cbb;border:2px solid #ddd;overflow:hidden}
-#progressFill{height:100%;width:0;background:#d7df15;transition:width .08s linear}\n#finishFlag{position:absolute;right:-13px;top:-5px;width:12px;height:18px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0);background-size:8px 8px;border:1px solid #333}
+#progressFill{height:100%;width:0;background:#d7df15;transition:width .08s linear}
+#finishFlag{position:absolute;right:-13px;top:-5px;width:12px;height:18px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0);background-size:8px 8px;border:1px solid #333}
 #hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:13px;background:#17212dcc;padding:8px 13px;border-radius:4px;text-align:center;white-space:nowrap}
 #modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0009;z-index:5}
 .panel{position:relative;width:min(420px,92vw);max-height:82vh;overflow:auto;background:#08090bea;border:1px solid #555;padding:17px 19px 19px;box-shadow:0 12px 35px #0009;text-align:center}
-.panel.narrow{width:min(290px,90vw)}\n.panel h2{font-size:clamp(22px,3vw,27px);margin:0 0 14px;font-weight:800}
+.panel.narrow{width:min(290px,90vw)}
+.panel h2{font-size:clamp(22px,3vw,27px);margin:0 0 14px;font-weight:800}
 .panel p{margin:0 0 12px;color:#ddd;font-size:13px}
 .panel button{font-family:inherit;color:#fff;cursor:pointer}
 .close{position:absolute;right:10px;top:9px;width:28px;height:27px;border:1px solid #aaa;background:#4c4c4c;font-size:18px;font-weight:bold;line-height:1}
@@ -32,7 +34,9 @@
 .menu-card strong{display:block;font-size:13px;padding:5px 0 1px}
 .menu-card small{color:#ccc;font-size:10px}
 .settings-row{display:flex;justify-content:space-between;align-items:center;background:#303030;border:2px solid #777;padding:9px 12px;margin:8px auto;max-width:370px;font-weight:bold}
-.settings-row button{min-width:70px;border:1px solid #aaa;background:#202020;padding:6px 12px}\n.settings-row button.toggle-square{min-width:26px;width:26px;height:26px;padding:0;border:3px solid #050505;background:#111}\n.settings-row button.toggle-square.on{background:#fff}
+.settings-row button{min-width:70px;border:1px solid #aaa;background:#202020;padding:6px 12px}
+.settings-row button.toggle-square{min-width:26px;width:26px;height:26px;padding:0;border:3px solid #050505;background:#111}
+.settings-row button.toggle-square.on{background:#fff}
 .sensitivity{max-width:370px;margin:10px auto;background:#303030;border:2px solid #777;padding:9px 12px}
 .sensitivity input{width:100%;accent-color:#eee}
 .stage-grid{display:block;width:min(260px,88%);margin:0 auto;max-height:42vh;overflow:auto;padding:2px 5px}
@@ -83,7 +87,7 @@ const sun=new THREE.DirectionalLight(0xffffff,1.7);sun.position.set(-45,85,30);s
 const mat=(c,r=.86)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const M={
  ocean:mat(0x168bd0),concrete:mat(0xaaaead),tile:mat(0xc3c5c2),rail:mat(0xe8ebed),
- tie:mat(0xb96b2d),wood:mat(0x765034),woodLight:mat(0x9a7048),dark:mat(0x252a30),
+ tie:mat(0xb96b2d),wood:mat(0x765034),woodLight:mat(0x9a7048),woodDark:mat(0x523a29),dark:mat(0x252a30),
  pink:mat(0xf42e9e),pinkLight:mat(0xff91ce),flag:mat(0x18d322),rock:mat(0x806449),
  rock2:mat(0xa48768),cloud:mat(0xffffff),skin:mat(0xf0c5a5),hair:mat(0x211b1a),
  jacket:mat(0x713a2e),shirt:mat(0xaaa9a5),pants:mat(0x353943),shoe:mat(0xe7e7e4),
@@ -261,12 +265,12 @@ buildTrack();
 const modal=document.getElementById('modal'),panel=document.getElementById('panel');
 function closeMenu(){modal.style.display='none';showing=false}
 function openMenu(type){
- showing=true;modal.style.display='flex';
+ showing=true;modal.style.display='flex';panel.className='panel'+((type==='settings'||type==='stages')?' narrow':'');
  let html='';
  if(type==='settings'){
   html='<button class="close" id="close">×</button><h2>SETTINGS</h2>'+
-   '<div class="settings-row"><span>SOUND</span><button id="soundToggle">'+(soundOn?'ON':'OFF')+'</button></div>'+
-   '<div class="settings-row"><span>MUSIC</span><button id="musicToggle">'+(musicOn?'ON':'OFF')+'</button></div>'+
+   '<div class="settings-row"><span>SOUND</span><button class="toggle-square '+(soundOn?'on':'')+'" id="soundToggle" aria-label="Toggle sound"></button></div>'+
+   '<div class="settings-row"><span>MUSIC</span><button class="toggle-square '+(musicOn?'on':'')+'" id="musicToggle" aria-label="Toggle music"></button></div>'+
    '<div class="sensitivity"><b>CAMERA SENSITIVITY</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><button id="sensDown">◀</button><b id="sensValue">'+cameraSensitivity+'</b><button id="sensUp">▶</button></div></div><p style="font-size:10px">PRIVACY POLICY</p>';
  }
  if(type==='carts'){
@@ -280,8 +284,8 @@ function openMenu(type){
  }
  panel.innerHTML=html;
  const close=panel.querySelector('#close');if(close)close.onclick=closeMenu;
- const sound=panel.querySelector('#soundToggle');if(sound)sound.onclick=()=>{soundOn=!soundOn;sound.textContent=soundOn?'ON':'OFF'};
- const music=panel.querySelector('#musicToggle');if(music)music.onclick=()=>{musicOn=!musicOn;music.textContent=musicOn?'ON':'OFF'};
+ const sound=panel.querySelector('#soundToggle');if(sound)sound.onclick=()=>{soundOn=!soundOn;sound.classList.toggle('on',soundOn)};
+ const music=panel.querySelector('#musicToggle');if(music)music.onclick=()=>{musicOn=!musicOn;music.classList.toggle('on',musicOn)};
  const sv=panel.querySelector('#sensValue');if(sv){panel.querySelector('#sensDown').onclick=()=>{cameraSensitivity=Math.max(1,cameraSensitivity-1);sv.textContent=cameraSensitivity};panel.querySelector('#sensUp').onclick=()=>{cameraSensitivity=Math.min(10,cameraSensitivity+1);sv.textContent=cameraSensitivity}}
  panel.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{mapIndex=Number(b.dataset.map);mapOverride=true;cartT=0;cartSpeed=0;buildTrack();closeMenu()});
  panel.querySelectorAll('[data-cart]').forEach(b=>b.onclick=()=>{
@@ -358,7 +362,9 @@ function curvatureAt(t){
  return a.angleTo(b)/ds;
 }
 function updateCart(dt){
- if(!riding||showing)return;
+ if(showing)return;
+ if(!riding&&(keys.w||keys.arrowup||throttleTouch))startRide();
+ if(!riding)return;
  if(derailing){
   derailTimer-=dt;cartGroup.position.addScaledVector(offTrackVelocity,dt);offTrackVelocity.y-=13*dt;
   if(derailTimer<=0)respawn();
@@ -378,7 +384,8 @@ function updateCart(dt){
  cartGroup.position.copy(p);cartGroup.position.y-=.2;
  const up=new THREE.Vector3(0,1,0),right=new THREE.Vector3().crossVectors(up,direction).normalize(),realUp=new THREE.Vector3().crossVectors(direction,right).normalize();
  const basis=new THREE.Matrix4().makeBasis(right,realUp,direction);
- cartGroup.quaternion.setFromRotationMatrix(basis);\n animateAvatar(cartGroup.userData.rider,false,dt,true);
+ cartGroup.quaternion.setFromRotationMatrix(basis);
+ animateAvatar(cartGroup.userData.rider,false,dt,true);
  const curve=curvatureAt(cartT),lateral=cartSpeed*cartSpeed*curve;
  if(lateral>38&&cartSpeed>10){
   derailing=true;derailTimer=1.25;const side=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
